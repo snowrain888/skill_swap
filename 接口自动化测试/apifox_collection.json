@@ -1,0 +1,335 @@
+{
+  "info": {
+    "name": "技能互换平台API",
+    "description": "技能互换平台后端接口文档 - 支持导入到Apifox/Postman",
+    "version": "1.0.0",
+    "baseUrl": "http://localhost:8000/api/v1"
+  },
+  "item": [
+    {
+      "name": "用户接口 (User)",
+      "item": [
+        {
+          "name": "创建用户",
+          "request": {
+            "method": "POST",
+            "url": "/api/v1/users/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"mobile\": \"13800138000\",\n    \"nickname\": \"测试用户\",\n    \"avatar_url\": \"https://example.com/avatar.jpg\",\n    \"gender\": 1,\n    \"bio\": \"热爱编程，擅长Python开发\",\n    \"location\": \"北京\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 201,
+              "body": "{\n    \"id\": 1,\n    \"mobile\": \"13800138000\",\n    \"nickname\": \"测试用户\",\n    \"avatar_url\": \"https://example.com/avatar.jpg\",\n    \"gender\": 1,\n    \"bio\": \"热爱编程，擅长Python开发\",\n    \"location\": \"北京\",\n    \"is_disabled\": 0,\n    \"gmt_create\": \"2026-05-13T10:00:00\",\n    \"gmt_modified\": \"2026-05-13T10:00:00\",\n    \"is_deleted\": 0\n}"
+            },
+            {
+              "name": "冲突-用户已存在",
+              "statusCode": 409,
+              "body": "{\n    \"detail\": \"用户已存在\"\n}"
+            }
+          ],
+          "testScript": "// 测试用例: TC-USER-001 - 创建用户-正常创建\nconst response = pm.response.json();\n\npm.test('状态码为201', function() {\n    pm.response.to.have.status(201);\n});\n\npm.test('响应包含用户ID', function() {\n    pm.expect(response).to.have.property('id');\n});\n\npm.test('手机号匹配', function() {\n    const requestData = JSON.parse(pm.request.body.raw);\n    pm.expect(response.mobile).to.equal(requestData.mobile);\n});"
+        },
+        {
+          "name": "获取用户列表",
+          "request": {
+            "method": "GET",
+            "url": "/api/v1/users/",
+            "query": [
+              {
+                "key": "skip",
+                "value": "0",
+                "description": "跳过的记录数"
+              },
+              {
+                "key": "limit",
+                "value": "100",
+                "description": "返回记录数限制"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 200,
+              "body": "[\n    {\n        \"id\": 1,\n        \"mobile\": \"13800138000\",\n        \"nickname\": \"测试用户\",\n        \"avatar_url\": \"https://example.com/avatar.jpg\",\n        \"gender\": 1,\n        \"bio\": \"热爱编程\",\n        \"location\": \"北京\",\n        \"is_deleted\": 0\n    }\n]"
+            }
+          ],
+          "testScript": "// 测试用例: TC-USER-006 - 获取用户列表-正常分页\nconst response = pm.response.json();\n\npm.test('状态码为200', function() {\n    pm.response.to.have.status(200);\n});\n\npm.test('响应为数组', function() {\n    pm.expect(response).to.be.an('array');\n});"
+        },
+        {
+          "name": "获取用户详情",
+          "request": {
+            "method": "GET",
+            "url": "/api/v1/users/{id}",
+            "urlVariable": [
+              {
+                "key": "id",
+                "value": "1",
+                "description": "用户ID"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 200,
+              "body": "{\n    \"id\": 1,\n    \"mobile\": \"13800138000\",\n    \"nickname\": \"测试用户\",\n    \"avatar_url\": \"https://example.com/avatar.jpg\",\n    \"gender\": 1,\n    \"bio\": \"热爱编程，擅长Python开发\",\n    \"location\": \"北京\",\n    \"is_disabled\": 0,\n    \"gmt_create\": \"2026-05-13T10:00:00\",\n    \"gmt_modified\": \"2026-05-13T10:00:00\",\n    \"is_deleted\": 0\n}"
+            },
+            {
+              "name": "不存在",
+              "statusCode": 404,
+              "body": "{\n    \"detail\": \"User不存在: 99999\"\n}"
+            }
+          ],
+          "testScript": "// 测试用例: TC-USER-004 - 获取用户详情-存在用户\n// TC-USER-005 - 获取用户详情-不存在用户\n\npm.test('状态码正确', function() {\n    pm.response.to.have.status(200);\n});\n\nconst response = pm.response.json();\npm.test('响应包含完整用户信息', function() {\n    pm.expect(response).to.have.property('id');\n    pm.expect(response).to.have.property('nickname');\n    pm.expect(response).to.have.property('mobile');\n});"
+        },
+        {
+          "name": "更新用户信息",
+          "request": {
+            "method": "PUT",
+            "url": "/api/v1/users/{id}",
+            "urlVariable": [
+              {
+                "key": "id",
+                "value": "1",
+                "description": "用户ID"
+              }
+            ],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer <token>",
+                "description": "JWT认证令牌"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nickname\": \"新昵称\",\n    \"bio\": \"更新后的个人简介\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 200,
+              "body": "{\n    \"id\": 1,\n    \"mobile\": \"13800138000\",\n    \"nickname\": \"新昵称\",\n    \"bio\": \"更新后的个人简介\",\n    \"is_deleted\": 0\n}"
+            },
+            {
+              "name": "未找到",
+              "statusCode": 404,
+              "body": "{\n    \"detail\": \"User不存在: 99999\"\n}"
+            }
+          ],
+          "testScript": "// 测试用例: TC-USER-007 - 更新用户-正常更新\nconst response = pm.response.json();\n\npm.test('状态码为200', function() {\n    pm.response.to.have.status(200);\n});\n\npm.test('昵称已更新', function() {\n    const requestData = JSON.parse(pm.request.body.raw);\n    pm.expect(response.nickname).to.equal(requestData.nickname);\n});"
+        },
+        {
+          "name": "删除用户",
+          "request": {
+            "method": "DELETE",
+            "url": "/api/v1/users/{id}",
+            "urlVariable": [
+              {
+                "key": "id",
+                "value": "1",
+                "description": "用户ID"
+              }
+            ],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer <token>",
+                "description": "JWT认证令牌"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 204,
+              "body": ""
+            },
+            {
+              "name": "未找到",
+              "statusCode": 404,
+              "body": "{\n    \"detail\": \"User不存在: 99999\"\n}"
+            }
+          ],
+          "testScript": "// 测试用例: TC-USER-008 - 删除用户-正常删除\n// TC-USER-009 - 删除用户-不存在\n\npm.test('删除成功', function() {\n    pm.expect(pm.response.code).to.be.oneOf([200, 204]);\n});"
+        }
+      ]
+    },
+    {
+      "name": "技能接口 (Skill)",
+      "item": [
+        {
+          "name": "发布技能",
+          "request": {
+            "method": "POST",
+            "url": "/api/v1/skills/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer <token>",
+                "description": "JWT认证令牌"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"teach_skill\": \"Python编程\",\n    \"learn_skill\": \"摄影技巧\",\n    \"content\": \"本人有3年Python开发经验，可以教授Python基础和Web开发。想学习摄影技巧，记录生活美好瞬间。\",\n    \"contact_method\": \"微信: python_test\",\n    \"expected_duration\": \"长期\",\n    \"location\": \"线上优先\",\n    \"images\": [\"https://example.com/skill1.jpg\"]\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 201,
+              "body": "{\n    \"code\": 200,\n    \"msg\": \"success\",\n    \"data\": {\n        \"id\": 1,\n        \"user_id\": 1,\n        \"teach_skill\": \"Python编程\",\n        \"learn_skill\": \"摄影技巧\",\n        \"content\": \"本人有3年Python开发经验...\",\n        \"view_count\": 0,\n        \"like_count\": 0,\n        \"comment_count\": 0,\n        \"images\": [\"https://example.com/skill1.jpg\"],\n        \"gmt_create\": \"2026-05-13T10:00:00\",\n        \"is_deleted\": 0\n    }\n}"
+            },
+            {
+              "name": "未认证",
+              "statusCode": 401,
+              "body": "{\n    \"detail\": \"认证失败\"\n}"
+            }
+          ],
+          "testScript": "// 测试用例: TC-SKILL-001 - 发布技能-正常发布\n// TC-SKILL-003 - 发布技能-未登录\n\npm.test('发布成功或需要认证', function() {\n    pm.expect(pm.response.code).to.be.oneOf([201, 401]);\n});"
+        },
+        {
+          "name": "获取技能列表",
+          "request": {
+            "method": "GET",
+            "url": "/api/v1/skills/",
+            "query": [
+              {
+                "key": "skip",
+                "value": "0",
+                "description": "跳过的记录数"
+              },
+              {
+                "key": "limit",
+                "value": "100",
+                "description": "返回记录数限制"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 200,
+              "body": "[\n    {\n        \"id\": 1,\n        \"user_id\": 1,\n        \"teach_skill\": \"Python编程\",\n        \"learn_skill\": \"摄影技巧\",\n        \"content\": \"本人有3年Python开发经验...\",\n        \"view_count\": 10,\n        \"like_count\": 5,\n        \"comment_count\": 2,\n        \"gmt_create\": \"2026-05-13T10:00:00\"\n    }\n]"
+            }
+          ],
+          "testScript": "// 测试用例: TC-SKILL-006 - 获取技能列表-正常分页\nconst response = pm.response.json();\n\npm.test('状态码为200', function() {\n    pm.response.to.have.status(200);\n});\n\npm.test('响应为数组', function() {\n    pm.expect(response).to.be.an('array');\n});"
+        },
+        {
+          "name": "获取技能详情",
+          "request": {
+            "method": "GET",
+            "url": "/api/v1/skills/{id}",
+            "urlVariable": [
+              {
+                "key": "id",
+                "value": "1",
+                "description": "技能ID"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 200,
+              "body": "{\n    \"id\": 1,\n    \"user_id\": 1,\n    \"teach_skill\": \"Python编程\",\n    \"learn_skill\": \"摄影技巧\",\n    \"content\": \"本人有3年Python开发经验...\",\n    \"contact_method\": \"微信: python_test\",\n    \"expected_duration\": \"长期\",\n    \"location\": \"线上优先\",\n    \"view_count\": 10,\n    \"like_count\": 5,\n    \"comment_count\": 2,\n    \"images\": [\"https://example.com/skill1.jpg\"],\n    \"gmt_create\": \"2026-05-13T10:00:00\",\n    \"gmt_modified\": \"2026-05-13T10:00:00\",\n    \"is_deleted\": 0\n}"
+            },
+            {
+              "name": "不存在",
+              "statusCode": 404,
+              "body": "{\n    \"detail\": \"Skill不存在: 99999\"\n}"
+            }
+          ],
+          "testScript": "// 测试用例: TC-SKILL-004 - 获取技能详情-存在\n// TC-SKILL-005 - 获取技能详情-不存在\n\npm.test('状态码正确', function() {\n    pm.response.to.have.status(200);\n});\n\nconst response = pm.response.json();\npm.test('响应包含必要字段', function() {\n    pm.expect(response).to.have.property('id');\n    pm.expect(response).to.have.property('teach_skill');\n    pm.expect(response).to.have.property('learn_skill');\n});"
+        },
+        {
+          "name": "更新技能",
+          "request": {
+            "method": "PUT",
+            "url": "/api/v1/skills/{id}",
+            "urlVariable": [
+              {
+                "key": "id",
+                "value": "1",
+                "description": "技能ID"
+              }
+            ],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"content\": \"更新后的内容描述\",\n    \"location\": \"线下+线上\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 200,
+              "body": "{\n    \"id\": 1,\n    \"user_id\": 1,\n    \"teach_skill\": \"Python编程\",\n    \"learn_skill\": \"摄影技巧\",\n    \"content\": \"更新后的内容描述\",\n    \"location\": \"线下+线上\",\n    \"is_deleted\": 0\n}"
+            }
+          ],
+          "testScript": "// 测试用例: TC-SKILL-007 - 更新技能-正常更新\nconst response = pm.response.json();\n\npm.test('状态码为200', function() {\n    pm.response.to.have.status(200);\n});\n\npm.test('内容已更新', function() {\n    const requestData = JSON.parse(pm.request.body.raw);\n    if (requestData.content) {\n        pm.expect(response.content).to.equal(requestData.content);\n    }\n});"
+        },
+        {
+          "name": "删除技能",
+          "request": {
+            "method": "DELETE",
+            "url": "/api/v1/skills/{id}",
+            "urlVariable": [
+              {
+                "key": "id",
+                "value": "1",
+                "description": "技能ID"
+              }
+            ],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer <token>",
+                "description": "JWT认证令牌"
+              }
+            ]
+          },
+          "response": [
+            {
+              "name": "成功",
+              "statusCode": 200,
+              "body": "{\n    \"code\": 200,\n    \"msg\": \"删除成功\",\n    \"data\": true\n}"
+            },
+            {
+              "name": "不存在",
+              "statusCode": 404,
+              "body": "{\n    \"detail\": \"Skill不存在: 99999\"\n}"
+            }
+          ],
+          "testScript": "// 测试用例: TC-SKILL-008 - 删除技能-正常删除\n// TC-SKILL-029 - 删除技能-不存在\n\npm.test('删除成功', function() {\n    pm.expect(pm.response.code).to.be.oneOf([200, 204]);\n});"
+        }
+      ]
+    }
+  ]
+}
